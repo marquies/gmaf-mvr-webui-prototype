@@ -99,8 +99,11 @@ export const Playback = ({ children }) => {
   const seek = useCallback((time) => {
     console.log("Seek to:", time);
     const wasPlaying = isPlaying;
-    if (wasPlaying) {
-      pause();
+    // stop only the clock's timer: pause() would also set isPlaying to false,
+    // and nothing set it back, so every seek while playing paused the media
+    if (wasPlaying && animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = null;
     }
     setCurrentTime(time);
     if (wasPlaying) {
@@ -114,7 +117,7 @@ export const Playback = ({ children }) => {
       };
       animationFrameRef.current = requestAnimationFrame(updateTime);
     }
-  }, [isPlaying, pause]);
+  }, [isPlaying]);
 
   // Auto-stop when reaching the end
   useEffect(() => {
