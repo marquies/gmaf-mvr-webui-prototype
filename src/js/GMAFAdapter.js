@@ -3,7 +3,6 @@ import config from "../config/config";
 class GMAFAdapter {
 
     basePath = `${config.baseUrl}/`;
-    getCollectionPath = "gmaf/getCollection/";
     queryPath1 = "gmaf/"
     apiToken = "";
     static GMAFInstance = false;
@@ -40,43 +39,6 @@ class GMAFAdapter {
 
     async getToken(password = "") {
         return await this.get("gmaf/getToken/" + password, "", true);
-    }
-
-    async processAllAssets(updateStatus) {
-        const results = await this.getCollectionIds(false);
-
-        const collectionIds = results.allresults;
-        console.log("CollectionIds: ", collectionIds);
-        if (typeof collectionIds === 'object') {
-
-            //Filter
-            const cmmcocollectionIds = [];
-            for (let index = 0; index < collectionIds.length; index++) {
-                const collectionId = collectionIds[index];
-                //if has No origin cmmco == cmmco else tcmmco
-                if (!collectionId.cmmco) {
-                    const cmmcocollectionId = collectionIds[index].id;
-                    cmmcocollectionIds.push(cmmcocollectionId);
-                }
-
-            }
-
-            updateStatus(0, cmmcocollectionIds.length);
-
-            for (let index = 0; index < cmmcocollectionIds.length; index++) {
-                let collectionId = cmmcocollectionIds[index];
-
-                const processResult = await this.processAssetById(collectionId);
-
-                updateStatus(index + 1, cmmcocollectionIds.length);
-            }
-        }
-    }
-
-
-    async processAssetById(itemid = "") {
-
-        return await this.post("gmaf/processAssetById/" + this.apiToken + "/" + itemid, "json");
     }
 
     async getQueryIds(query = {}) {
@@ -156,59 +118,6 @@ class GMAFAdapter {
         };
     }
 
-    async getPage(page = 1, resultsPerPage = 8, updateStatus) {
-
-        //First get QueryIds
-        const result = await this.post(`gmaf/getPage/${this.apiToken}/${page}/${resultsPerPage}/`, "json");
-
-        if (!result.results) {
-            console.log("No results received from Query");
-            return;
-        }
-
-        const queryIds = result.results;
-
-        updateStatus(0, queryIds.length);
-        const queryResults = [];
-        if (typeof queryIds === 'object') {
-            for (let index = 0; index < queryIds.length; index++) {
-                const cmmco = await this.getCMMCO(queryIds[index]);
-                queryResults.push(cmmco);
-                updateStatus(index + 1, queryIds.length);
-            }
-        }
-
-        return { "results": queryResults, "page": result.currentPage, "numberOfPages": result.totalPages, "numOfAllResults": result.allresults.length };
-
-    }
-
-    async getCollectionPage(page = 1, resultsPerPage = 8, updateStatus) {
-
-        //First get QueryIds
-        const result = await this.post(`gmaf/getCollectionPage/${this.apiToken}/${page}/${resultsPerPage}/`, "json");
-
-        if (!result.results) {
-            console.log("No results received from Query");
-            return;
-        }
-
-        const queryIds = result.results;
-
-        updateStatus(0, queryIds.length);
-        const queryResults = [];
-        if (typeof queryIds === 'object') {
-            for (let index = 0; index < queryIds.length; index++) {
-                const cmmco = await this.getCMMCO(queryIds[index]);
-                queryResults.push(cmmco.data);
-                updateStatus(index + 1, queryIds.length);
-            }
-        }
-
-        return { "results": queryResults, "page": result.currentPage, "numberOfPages": result.totalPages };
-
-    }
-
-
     async getCMMCO(queryId) {
 
         if (!queryId) {
@@ -241,44 +150,6 @@ class GMAFAdapter {
         };
     }
 
-
-    async getCollection(updateStatus) {
-        const result = await this.getCollectionIds(false);
-        if (!result.results) {
-            console.log("No results received from Query");
-            return;
-        }
-        console.log("CollectionIds: ", result.results);
-        const queryIds = result.results;
-        updateStatus(0, queryIds.length);
-        const queryResults = [];
-        if (typeof queryIds === 'object') {
-
-            for (let index = 0; index < queryIds.length; index++) {
-
-                const cmmco = await this.getCMMCO(queryIds[index]);
-                queryResults.push(cmmco);
-                updateStatus(index + 1, queryIds.length);
-            }
-        }
-
-        return { "results": queryResults };
-
-    }
-
-    async getCollectionIds(withtcmmcos = false) {
-        return await this.post(`gmaf/get-collection-ids/${this.apiToken}/${withtcmmcos}`, "json");
-    }
-
-    async addItemToCollection(filename = "", base64file = "", inputoverwrite = false) {
-
-        return await this.post("gmaf/addItem/" + this.apiToken, false, { name: filename, file: base64file, overwrite: inputoverwrite });
-    }
-
-    async deleteItemFromCollection(itemid = "") {
-
-        return await this.post(`gmaf/deleteItem/${this.apiToken}/${itemid}`);
-    }
 
     async get(path = "", type = "", initial = false) {
         if (!this.apiToken && !initial) {
