@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import ReactPlayer from 'react-player';
 import config from '../../../../../../../config/config';
-import { usePlayback } from './PlaybackContext';
+import { usePlayback, needsSeek } from './PlaybackContext';
 
 /**
  * Component for video playback
@@ -51,6 +51,7 @@ function VideoPlayback({ data, mmfgid, playerRef, handleSeek }) {
   useEffect(() => {
     if (activePlayerRef.current && globalStartTime !== null && !isSeeking.current) {
       const playerTime = currentTime / 1000; // Convert to seconds
+      if (!needsSeek(activePlayerRef.current.getCurrentTime?.(), playerTime)) return;
       isSeeking.current = true;
       activePlayerRef.current.seekTo(playerTime, 'seconds');
       setTimeout(() => {
