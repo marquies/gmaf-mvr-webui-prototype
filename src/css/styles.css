@@ -75,6 +75,25 @@
   overflow: hidden;
 }
 
+/* Cards for assets without a visual preview (audio, containers, other files) */
+.media-placeholder {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  text-align: center;
+  color: var(--bs-secondary, #6c757d);
+  background-color: var(--bs-light, #f8f9fa);
+}
+
+.text-overflow-cut {
+  overflow: hidden;          /* Hide overflowed content */
+  white-space: nowrap;       /* Prevent line breaks */
+  text-overflow: ellipsis;   /* Show ellipsis for overflowed content */
+}
+
 .playback-small {
   flex-basis: calc(25% - 5px);
   width: 25%;

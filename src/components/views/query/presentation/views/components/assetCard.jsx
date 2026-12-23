@@ -1,7 +1,6 @@
 import React, { useEffect, useState} from 'react';
 import Multimedia from './multimedia';
 import ToolTip from './tooltip';
-import GMAFAdapter from '../../../../../../js/GMAFAdapter';
 
 
 function AssetCard(props){
@@ -12,6 +11,7 @@ const [timeCode, setTimeCode] = useState(props.cmmco?.start);
 const [isTooltipVisible, setIsTooltipVisible] = useState(false);
 const [contextMenu, setContextMenu] = useState({ visible: false, x: 0, y: 0 });
 const {cmmco} = props;
+
 
   const handleRightClick = (event) => {
    event.preventDefault(); // Prevent the default context menu
@@ -57,33 +57,12 @@ if (!cmmco) {
   return null;
 }
 
-  async function deleteitem(){
-
-    var gmaf= await GMAFAdapter.getInstance();
-    var result= await gmaf.deleteItemFromCollection(props.id);
-  
-    if(result === "true"){
-      alert("Item deleted successfully!");
-    }else
-    {
-      alert("Item deletion failed!");
-    }
-   
-    if(props.deleteItem){
-
-      props.deleteItem(props.id);
-    }
-
-}
-
-
 return (
         <>
         <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} onContextMenu={handleRightClick} className={props.view === "details" ? "playback-big" : "playback-small"}>
             <div className='tooltip-container'>
-              {isTooltipVisible? <ToolTip md={props.cmmco.md} start={props.cmmco.start} end={props.cmmco.end} />:""}
+              {isTooltipVisible? <ToolTip cmmco={cmmco} />:""}
               </div>
-              {props.deletable?<i className="fa fa-sm fa-trash" onClick={()=>deleteitem()} type="button"></i>:""}
             <div 
                 className={`card m-2 ${props.isSelected ? 'border-primary shadow-lg' : ''} hover-effect`} 
                 style={{ 

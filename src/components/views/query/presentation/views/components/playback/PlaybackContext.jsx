@@ -2,6 +2,17 @@ import React, { createContext, useContext, useState, useRef, useCallback, useEff
 
 const PlaybackContext = createContext(null);
 
+/**
+ * How far (seconds) a player may drift from the global playback time before it
+ * is seeked back. Seeking on every clock tick restarts the media, so it never plays.
+ */
+export const SYNC_TOLERANCE_S = 0.5;
+
+/** true if a player at actualSeconds has to seek to targetSeconds */
+export const needsSeek = (actualSeconds, targetSeconds) =>
+  typeof actualSeconds !== 'number' || Number.isNaN(actualSeconds) ||
+  Math.abs(actualSeconds - targetSeconds) > SYNC_TOLERANCE_S;
+
 export const usePlayback = () => {
   const context = useContext(PlaybackContext);
   if (!context) {
