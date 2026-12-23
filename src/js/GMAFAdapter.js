@@ -38,26 +38,6 @@ class GMAFAdapter {
         return await this.get("gmaf/getToken/" + password, "", true);
     }
 
-    async processAllAssets(updateStatus) {
-        const results = await this.getCollectionIds(false);
-
-        const collectionIds = results.allresults;
-        if (typeof collectionIds === 'object') {
-            // Only original CMMCOs are processed; entries with an origin cmmco are TCMMCOs
-            const cmmcoIds = collectionIds.filter(entry => !entry.cmmco).map(entry => entry.id);
-
-            updateStatus(0, cmmcoIds.length);
-            for (let index = 0; index < cmmcoIds.length; index++) {
-                await this.processAssetById(cmmcoIds[index]);
-                updateStatus(index + 1, cmmcoIds.length);
-            }
-        }
-    }
-
-    async processAssetById(itemid = "") {
-        return await this.post("gmaf/processAssetById/" + this.apiToken + "/" + itemid, "json");
-    }
-
     async getQueryIds(query = {}) {
         const keywords = query?.cmmcoQuery?.md?.keywords || "";
         return this.post("gmaf/query/" + this.apiToken + "/" + keywords, "json");
@@ -131,38 +111,6 @@ class GMAFAdapter {
         };
     }
 
-    async getCollection(updateStatus) {
-        const result = await this.getCollectionIds(false);
-        if (!result.results) {
-            console.log("No results received from Query");
-            return;
-        }
-        const queryIds = result.results;
-        updateStatus(0, queryIds.length);
-        const queryResults = [];
-        if (typeof queryIds === 'object') {
-            for (let index = 0; index < queryIds.length; index++) {
-                const cmmco = await this.getCMMCO(queryIds[index]);
-                queryResults.push(cmmco);
-                updateStatus(index + 1, queryIds.length);
-            }
-        }
-
-        return { "results": queryResults };
-    }
-
-    async getCollectionIds(withtcmmcos = false) {
-        return await this.post(`gmaf/get-collection-ids/${this.apiToken}/${withtcmmcos}`, "json");
-    }
-
-    async addItemToCollection(filename = "", base64file = "", inputoverwrite = false) {
-        return await this.post("gmaf/addItem/" + this.apiToken, false, { name: filename, file: base64file, overwrite: inputoverwrite });
-    }
-
-    async deleteItemFromCollection(itemid = "") {
-        return await this.post(`gmaf/deleteItem/${this.apiToken}/${itemid}`);
-    }
-
     async get(path = "", type = "", initial = false) {
         if (!this.apiToken && !initial) {
             throw new Error("GMAF Token not set");
@@ -206,7 +154,6 @@ class GMAFAdapter {
             if (jsonResponse) {
                 return await response.json();
             }
-
         } catch (error) {
             if (error.message === "Failed to fetch") {
                 console.error("GMAF Service not reachable");

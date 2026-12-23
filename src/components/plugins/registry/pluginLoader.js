@@ -1,6 +1,17 @@
 import pluginRegistryInstance from './pluginRegistry';
 import config from '../../../config/config';
 
+// Every plugin the app can load, by path below src/components/plugins (as in
+// config.plugins.*.paths, without the leading slash and .jsx). Bundlers only
+// include modules they can see, so a new plugin needs a line here.
+export const pluginImports = {
+  'pd/DefaultPdPlugin': () => import('../pd/DefaultPdPlugin.jsx'),
+  'pd/HeartratePlugin': () => import('../pd/HeartratePlugin.jsx'),
+  'srd/DefaultSrdPlugin': () => import('../srd/DefaultSrdPlugin.jsx'),
+  'srd/RsgPlugin': () => import('../srd/RsgPlugin.jsx'),
+  'mmco/DefaultMmcoPlugin': () => import('../mmco/DefaultMmcoPlugin.jsx'),
+};
+
 class PluginLoader {
   constructor(registry) {
     this.registry = registry;
@@ -66,16 +77,11 @@ class PluginLoader {
       }
       
       const pluginPath = this._resolvePluginPath(type, className);
-      
-      console.log(`Attempting to load plugin from path: ${pluginPath}`);
-      try {
-        const module = await import(`../${pluginPath}`);
-        return this._handleModuleImport(module, type, className);
-      } catch (innerError) {
-        console.warn(`Failed to load plugin from relative path: ${pluginPath}`, innerError);
-        return await this._tryAbsolutePath(type, className, pluginPath);
+      const importPlugin = pluginImports[pluginPath.replace(/\.jsx$/, '')];
+      if (!importPlugin) {
+        throw new Error(`No plugin module for ${className} at ${pluginPath}`);
       }
-      
+      return this._handleModuleImport(await importPlugin(), type, className);
     } catch (error) {
       console.error(`Failed to load plugin ${className}:`, error);
       return null;
@@ -101,26 +107,6 @@ class PluginLoader {
     }
     
     return `${typeKey}/${className}`;
-  }
-
-  /**
-   * Try loading plugin from absolute path
-   * @param {string} type - The plugin type
-   * @param {string} className - The class name
-   * @param {string} pluginPath - The plugin path
-   * @returns {Promise<React.Component|null>} - The plugin component or null
-   * @private
-   */
-  async _tryAbsolutePath(type, className, pluginPath) {
-    try {
-      const absolutePath = `../../../components/plugins/${pluginPath}`;
-      console.log(`Trying absolute path: ${absolutePath}`);
-      const module = await import(absolutePath);
-      return this._handleModuleImport(module, type, className);
-    } catch (absoluteError) {
-      console.error(`Failed to load plugin from absolute path as well:`, absoluteError);
-      throw new Error(`Could not load plugin ${className} from any path`);
-    }
   }
 
   /**
