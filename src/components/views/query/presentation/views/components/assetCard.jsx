@@ -3,7 +3,6 @@ import Multimedia from './multimedia';
 import ToolTip from './tooltip';
 //import PdPlayback from './pdplayback';
 //import WsdPlayback from './wsdplayback';
-import GMAFAdapter from '../../../../../../js/GMAFAdapter';
 
 
 function AssetCard(props){
@@ -62,34 +61,12 @@ if (!cmmco) {
   return null;
 }
 
-  async function deleteitem(){
-
-    var gmaf= await GMAFAdapter.getInstance();
-    console.log("ID To Delete: ",props.id);
-    var result= await gmaf.deleteItemFromCollection(props.id);
-  
-    if(result === "true"){
-      alert("Item deleted successfully!");
-    }else
-    {
-      alert("Item deletion failed!");
-    }
-   
-    if(props.deleteItem){
-
-      props.deleteItem(props.id);
-    }
-
-}
-
-
 return (
         <>
         <div onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave} onContextMenu={handleRightClick} className={props.view === "details" ? "playback-big" : "playback-small"}>
             <div className='tooltip-container'>
               {isTooltipVisible? <ToolTip cmmco={cmmco} />:""}
               </div>
-              {props.deletable?<i className="fa fa-sm fa-trash" onClick={()=>deleteitem()} type="button"></i>:""}
             <div 
                 className={`card m-2 ${props.isSelected ? 'border-primary shadow-lg' : ''} hover-effect`} 
                 style={{ 
