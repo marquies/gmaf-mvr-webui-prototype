@@ -7,12 +7,14 @@ import { Playback, needsSeek } from './PlaybackContext';
 const mockSeekTo = jest.fn();
 let mockMediaTime = () => 0;
 let mockPlayerProps = {};
+let mockSeeking = false;
 jest.mock('react-player', () => {
   const React = require('react');
   return React.forwardRef((props, ref) => {
     React.useImperativeHandle(ref, () => ({
       seekTo: (...args) => mockSeekTo(...args),
       getCurrentTime: () => mockMediaTime(),
+      getInternalPlayer: () => ({ seeking: mockSeeking }),
     }));
     mockPlayerProps = props;
     return <div data-testid="player" />;
@@ -28,6 +30,7 @@ beforeEach(() => {
   jest.setSystemTime(new Date('2025-01-01T00:00:00Z'));
   jest.spyOn(console, 'log').mockImplementation(() => {});
   mockSeekTo.mockReset();
+  mockSeeking = false;
 });
 afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 
@@ -53,6 +56,25 @@ test('seeks a video that has drifted from the playback clock', () => {
   const [seconds, unit] = mockSeekTo.mock.calls[mockSeekTo.mock.calls.length - 1];
   expect(unit).toBe('seconds');
   expect(seconds).toBeGreaterThan(0.5);
+});
+
+test('leaves a seek by the user alone and keeps playing from there', () => {
+  const start = startPlaying();
+  mockMediaTime = () => (Date.now() - start) / 1000;
+  act(() => jest.advanceTimersByTime(500));
+  // the user drags the progress bar to 3 s; the media is seeking for a moment
+  mockSeeking = true;
+  mockMediaTime = () => 3;
+  act(() => jest.advanceTimersByTime(200));
+  expect(mockSeekTo).not.toHaveBeenCalled();
+  // the seek has finished: the player reports it, the shared clock follows
+  mockSeeking = false;
+  const resumed = Date.now();
+  mockMediaTime = () => 3 + (Date.now() - resumed) / 1000;
+  act(() => mockPlayerProps.onSeek(3));
+  act(() => jest.advanceTimersByTime(1000));
+  expect(mockSeekTo).not.toHaveBeenCalled();
+  expect(mockPlayerProps.playing).toBe(true);
 });
 
 test('needsSeek tolerates small drift and seeks when the position is unknown', () => {
