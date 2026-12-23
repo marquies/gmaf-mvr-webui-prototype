@@ -52,3 +52,13 @@ test('automatically pauses when playback reaches the registered end', () => {
   expect(result.current.isPlaying).toBe(false);
   expect(result.current.getAbsoluteTime()).toBeGreaterThanOrEqual(1100);
 });
+
+test('keeps playing when seeking while playing', () => {
+  const { result } = renderHook(usePlayback, { wrapper });
+  act(() => result.current.play());
+  act(() => jest.advanceTimersByTime(160));
+  act(() => result.current.seek(3000));
+  expect(result.current.isPlaying).toBe(true);
+  act(() => jest.advanceTimersByTime(500));
+  expect(result.current.currentTime).toBeGreaterThanOrEqual(3400);
+});
