@@ -48,7 +48,6 @@ export const Playback = ({ children }) => {
   }, [isPlaying, currentTime]);
 
   const pause = useCallback(() => {
-    console.log("Pausing playback");
     setIsPlaying(false);
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
@@ -97,7 +96,6 @@ export const Playback = ({ children }) => {
   }, [globalStartTime, currentTime]);
 
   const seek = useCallback((time) => {
-    console.log("Seek to:", time);
     const wasPlaying = isPlaying;
     // stop only the clock's timer: pause() would also set isPlaying to false,
     // and nothing set it back, so every seek while playing paused the media
