@@ -3,6 +3,7 @@ import GMAFAdapter from './GMAFAdapter';
 beforeEach(() => {
   GMAFAdapter.GMAFInstance = false;
   jest.spyOn(console, 'log').mockImplementation(() => {});
+  jest.spyOn(console, 'warn').mockImplementation(() => {});
 });
 afterEach(() => { GMAFAdapter.GMAFInstance = false; });
 
@@ -48,10 +49,13 @@ test('reports HTTP and network failures without returning data', async () => {
   expect(error).toHaveBeenCalledWith('GMAF Service not reachable');
 });
 
-test.each([false, []])('returns an empty lazy query for response %p', async response => {
+test.each([
+  ['query', 'getQueryIds', false], ['query', 'getQueryIds', []],
+  ['similarity', 'getSim', undefined], ['similarity', 'getSim', []],
+])('%s returns an empty lazy result when %s answers %p', async (method, source, response) => {
   const adapter = new GMAFAdapter('test-token');
-  jest.spyOn(adapter, 'getQueryIds').mockResolvedValue(response);
-  const results = await adapter.query({});
+  jest.spyOn(adapter, source).mockResolvedValue(response);
+  const results = await adapter[method]({});
   expect(results.totalResults).toBe(0);
   expect(await results.fetchMinimalBatch(0, 20)).toEqual([]);
 });
