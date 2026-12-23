@@ -1,19 +1,11 @@
 import React, { useEffect, useState } from "react";
 import WsdQuery from "./wsdquery";
-import { WithContext as ReactTags } from "react-tag-input";
-import "./ReactTags.css";
-
-const KeyCodes = {
-  comma: 188,
-  enter: 13,
-};
-
-const delimiters = [KeyCodes.comma, KeyCodes.enter];
+import KeywordInput, { addKeywords } from "./KeywordInput";
 
 function Query(props) {
-  const [text, setText] = useState("");
   const [showMixedModeWarning, setShowMixedModeWarning] = useState(false);
-  const [tags, setTags] = useState([]);
+  const [keywords, setKeywords] = useState([]);
+  const [draft, setDraft] = useState("");
   const [image, setImage] = useState(null);
   const [imageurl, setImageurl] = useState("");
   const [audio, setAudio] = useState(null);
@@ -62,8 +54,8 @@ function Query(props) {
   }
 
   function clearText() {
-    setText("");
-    setTags([]);
+    setKeywords([]);
+    setDraft("");
   }
 
   function clearAudio() {
@@ -81,7 +73,7 @@ function Query(props) {
     setWsdKey(Math.random());
   }
 
-  async function createMmcoQuery() {
+  async function createMmcoQuery(searchKeywords) {
     // Query by example: run a similarity search on the first example instead of a keyword query
     if (props.queryExamples && props.queryExamples.length > 0) {
       if (props.similarity) {
@@ -100,7 +92,7 @@ function Query(props) {
         images: imageObj ? [imageObj] : [],
         audios: audioObj ? [audioObj] : [],
       },
-      md: { keywords: text },
+      md: { keywords: searchKeywords.join(", ") },
       wsd: {},
     };
   }
@@ -124,32 +116,14 @@ function Query(props) {
     });
   }
 
-  function handleDelete(i) {
-    setTags(tags.filter((tag, index) => index !== i));
-    updateText(tags.filter((tag, index) => index !== i));
-  }
-
-  function handleAddition(tag) {
-    setTags([...tags, tag]);
-    updateText([...tags, tag]);
-  }
-
-  function handleDrag(tag, currPos, newPos) {
-    const newTags = tags.slice();
-    newTags.splice(currPos, 1);
-    newTags.splice(newPos, 0, tag);
-    setTags(newTags);
-    updateText(newTags);
-  }
-
-  function updateText(newTags) {
-    const newText = newTags.map((tag) => tag.text).join(", ");
-    setText(newText);
-  }
-
   const handleQueryClicked = async () => {
-    // Check if both keywords and examples are provided
-    const hasKeywords = text.trim() !== "" || tags.length > 0;
+    // text still in the keyword field counts as a keyword
+    const searchKeywords = addKeywords(keywords, draft);
+    if (draft !== "") {
+      setKeywords(searchKeywords);
+      setDraft("");
+    }
+    const hasKeywords = searchKeywords.length > 0;
     const hasExamples = props.queryExamples && props.queryExamples.length > 0;
     
     if (hasKeywords && hasExamples) {
@@ -159,7 +133,7 @@ function Query(props) {
     
     setShowMixedModeWarning(false);
     
-    const queryResult = await createMmcoQuery();
+    const queryResult = await createMmcoQuery(searchKeywords);
     // null means a similarity search was started instead
     if (queryResult !== null) {
       props.setCmmcoQuery(Promise.resolve(queryResult));
@@ -174,32 +148,14 @@ function Query(props) {
         </div>
         <div className="card-body">
           <div className="border-1 border border-dark rounded-3 p-3">
-            <div className="keywords-container">
-              <h5>Keywords</h5>
-              <p className="text-muted small mb-2">
-                Enter keywords separated by commas to search for specific content
-                (e.g., "nature, mountains, sunset")
-              </p>
-              <div className="keywords-input-container">
-                <ReactTags
-                  tags={tags}
-                  delimiters={delimiters}
-                  handleDelete={handleDelete}
-                  handleAddition={handleAddition}
-                  handleDrag={handleDrag}
-                  inputFieldPosition="top"
-                  autocomplete
-                  placeholder="Type and press enter or comma to add keywords"
-                  classNames={{
-                    tags: "ReactTags__tags",
-                    tagInput: "ReactTags__tagInput form-control",
-                    tagInputField: "ReactTags__tagInputField",
-                    selected: "ReactTags__selected",
-                    tag: "ReactTags__tag btn btn-primary btn-sm",
-                    remove: "ReactTags__remove",
-                  }}
-                />
-              </div>
+            <div className="keywords-container mb-3">
+              <label className="h5 d-block" htmlFor="keyword-input">Keywords</label>
+              <KeywordInput
+                keywords={keywords}
+                draft={draft}
+                onKeywordsChange={setKeywords}
+                onDraftChange={setDraft}
+              />
             </div>
             <h5>Examples</h5>
             <p className="text-muted small mb-2">
