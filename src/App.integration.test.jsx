@@ -3,7 +3,6 @@ import { render, screen } from '@testing-library/react';
 import App from './App';
 
 // Only the ESM-only third-party tag widget is replaced; application views are real.
-jest.mock('react-tag-input');
 
 test('renders the application query, browser and unselected details panels together', () => {
   render(<App />);
