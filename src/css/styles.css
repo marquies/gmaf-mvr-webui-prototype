@@ -3,14 +3,33 @@
 }
 
 .app-container {
-  width: 95vw;
   height: 95vh;
 }
 
 /* Query menu */
 
+/* The three columns of the query view (query menu, results, details) wrap
+   onto new lines instead of overflowing when the window is narrow. */
 .query {
-  width: 25%;
+  flex: 0 0 320px;
+  max-width: 100%;
+}
+
+.results-column {
+  flex: 1 1 400px;
+  min-width: 0;
+  max-width: 800px;
+}
+
+.details-column {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+@media (max-width: 575.98px) {
+  .query {
+    flex-basis: 100%;
+  }
 }
 
 .query-view {
@@ -18,25 +37,18 @@
   height: 96%;
 }
 
-.query-menu {
-  display: flex;
-}
-
 .visual-input {
   height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
   border-color: #dbdbdb !important;
-}
-
-.query-placeholder-image {
-  margin-top: 75px;
 }
 
 #query-chosen-image {
   max-width: 95%;
   max-height: 95%;
-  margin: auto;
-  margin-top: 6px;
 }
 
 #audio-input {
@@ -44,6 +56,17 @@
 }
 
 .filter-input {
+  width: 100%;
+}
+
+/* Date fields share the filter row and wrap below each other when narrow */
+.filter-date {
+  flex: 1 1 9rem;
+  min-width: 0;
+}
+
+.filter-date .react-datepicker-wrapper {
+  display: block;
   width: 100%;
 }
 
@@ -152,4 +175,14 @@
   border-radius: 50%;
   width: 2rem !important;
   height: 2rem !important;
+}
+
+/* The CMMCO timeline stays visible while the panels below it scroll
+   (more specific than Bootstrap's .card, which sets position: relative) */
+.cmmco-playback > .playback-timeline {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /* covers the scroll container's top padding, where content would show above it */
+  box-shadow: 0 -20px 0 0 #fff;
 }
