@@ -57,7 +57,7 @@ function MmcoPanel({ playerRef, mmfgid, manifestData, zipContents }) {
 
   return (
     <div className="card mt-3">
-      <div className="card-header bg-light d-flex justify-content-between align-items-center">
+      <div className="card-header bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h6 className="mb-0">Multimedia Content</h6>
         
         {mmcoEntry && availablePlugins.length > 1 && (

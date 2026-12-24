@@ -284,7 +284,7 @@ function CmmcoPlaybackContent({ data, mmfgid, playerRef, handleSeek }) {
       
       {isFullscreen ? (
         <div className="row">
-          <div className="col-md-3">
+          <div className="col-12 col-lg-6 col-xxl-3">
             <div className="card mb-3">
               <div className="card-header bg-primary text-white">
                 <h6 className="mb-0">Node Structure</h6>
@@ -294,13 +294,13 @@ function CmmcoPlaybackContent({ data, mmfgid, playerRef, handleSeek }) {
               </div>
             </div>
           </div>
-          <div className="col-md-3">
+          <div className="col-12 col-lg-6 col-xxl-3">
             <MmcoPanel playerRef={playerRef} mmfgid={mmfgid} manifestData={manifestData} zipContents={zipContents} />
           </div>
-          <div className="col-md-3">
+          <div className="col-12 col-lg-6 col-xxl-3">
             <PdPanel mmfgid={mmfgid} manifestData={manifestData} zipContents={zipContents} />
           </div>
-          <div className="col-md-3">
+          <div className="col-12 col-lg-6 col-xxl-3">
             <SrdPanel mmfgid={mmfgid} manifestData={manifestData} zipContents={zipContents} />
           </div>
         </div>
