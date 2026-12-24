@@ -76,7 +76,6 @@ function KeywordInput({ keywords, draft, onKeywordsChange, onDraftChange }) {
           value={draft}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          onBlur={() => draft.trim() && commit(draft)}
           placeholder={keywords.length ? '' : 'e.g. cat, jumping'}
           aria-describedby="keyword-hint"
           autoComplete="off"
