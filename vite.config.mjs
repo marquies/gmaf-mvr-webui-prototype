@@ -10,4 +10,11 @@ export default defineConfig({
   preview: { port: 4173, strictPort: true },
   // same output folder as Create React App, so scripts and .gitignore stay valid
   build: { outDir: 'build' },
+  css: {
+    preprocessorOptions: {
+      // Bootstrap 5.3's Sass sources trigger Dart Sass deprecation warnings, and
+      // including them still needs @import
+      scss: { quietDeps: true, silenceDeprecations: ['import'] },
+    },
+  },
 });

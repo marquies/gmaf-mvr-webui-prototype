@@ -2,7 +2,7 @@ import React, { useState} from 'react';
 import QueryView from './components/views/queryview';
 import "font-awesome/css/font-awesome.min.css";
 import "./css/styles.css";
-import 'bootstrap/dist/css/bootstrap.min.css';
+import './css/theme.scss';
 
 
 function App() {

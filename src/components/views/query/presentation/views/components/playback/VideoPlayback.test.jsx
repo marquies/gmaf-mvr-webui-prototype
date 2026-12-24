@@ -1,7 +1,7 @@
 import React from 'react';
 import { act, render } from '@testing-library/react';
 import VideoPlayback from './VideoPlayback';
-import { Playback, needsSeek } from './PlaybackContext';
+import { Playback, needsSeek, useMediaSeek } from './PlaybackContext';
 
 // The player reports whatever mockMediaTime() returns and records seeks.
 const mockSeekTo = jest.fn();
@@ -36,6 +36,7 @@ afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 
 function startPlaying() {
   render(<Playback><VideoPlayback data={data} mmfgid="abc" /></Playback>);
+  act(() => mockPlayerProps.onReady());
   const start = Date.now();
   act(() => mockPlayerProps.onPlay());
   return start;
@@ -82,4 +83,14 @@ test('needsSeek tolerates small drift and seeks when the position is unknown', (
   expect(needsSeek(0.0, 1.0)).toBe(true);
   expect(needsSeek(undefined, 1.0)).toBe(true);
   expect(needsSeek(NaN, 0)).toBe(true);
+});
+
+test('applies a seek made before the player was ready once it is', () => {
+  let seekToMedia;
+  const Seeker = () => { seekToMedia = useMediaSeek('abc'); return null; };
+  render(<Playback><Seeker /><VideoPlayback data={data} mmfgid="abc" /></Playback>);
+  act(() => { seekToMedia(1000); });
+  expect(mockSeekTo).not.toHaveBeenCalled();
+  act(() => mockPlayerProps.onReady());
+  expect(mockSeekTo).toHaveBeenCalledWith(1, 'seconds');
 });

@@ -14,6 +14,30 @@
 
 /* Query menu */
 
+/* Keyword chips and the text being typed share one field */
+.keyword-input {
+  min-height: calc(1.5em + 0.75rem + 2px);
+  cursor: text;
+}
+
+.keyword-input .badge {
+  font-size: 0.875rem;
+  font-weight: normal;
+}
+
+.keyword-remove {
+  font-size: 0.6rem;
+}
+
+.keyword-input-field {
+  flex: 1 1 6rem;
+  min-width: 6rem;
+  border: 0;
+  outline: 0;
+  padding: 0;
+  background: transparent;
+}
+
 /* The three columns of the query view (query menu, results, details) wrap
    onto new lines instead of overflowing when the window is narrow. */
 .query {

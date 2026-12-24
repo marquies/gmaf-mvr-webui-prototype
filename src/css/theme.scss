@@ -1,0 +1,5 @@
+// Bootstrap built with the app's primary color, so every component derived
+// from $primary (buttons, links, focus rings, badges, progress bars) follows it.
+$primary: #006666;
+
+@import "bootstrap/scss/bootstrap";
