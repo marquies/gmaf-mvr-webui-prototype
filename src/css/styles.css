@@ -1,9 +1,15 @@
-#root {
-  margin-left: 30px;
+:root {
+  --app-bar-height: 3.5rem;
+  /* the query view's columns fill the window below the top bar */
+  --content-height: calc(100vh - var(--app-bar-height) - 1rem);
+}
+
+.app-bar {
+  height: var(--app-bar-height);
 }
 
 .app-container {
-  height: 95vh;
+  margin: 0.5rem 0.5rem 0 30px;
 }
 
 /* Query menu */
