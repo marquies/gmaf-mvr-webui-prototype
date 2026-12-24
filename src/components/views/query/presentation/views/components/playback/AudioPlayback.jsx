@@ -32,7 +32,7 @@ function AudioPlayback({ data, mmfgid, playerRef, handleSeek }) {
 
   // Sync player with global playback time
   useEffect(() => {
-    if (activePlayerRef.current && globalStartTime !== null && !isSeeking.current) {
+    if (ready && activePlayerRef.current && globalStartTime !== null && !isSeeking.current) {
       const playerTime = currentTime / 1000; // Convert to seconds
       // a seek is already under way (e.g. the user dragged the progress bar): let it finish
       if (activePlayerRef.current.getInternalPlayer?.()?.seeking) return;
