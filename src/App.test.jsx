@@ -9,6 +9,12 @@ beforeEach(() => {
   QueryView.mockImplementation(({ presentationView }) => <h1>Query: {presentationView}</h1>);
 });
 
+test('shows the app title in a top bar', () => {
+  render(<App />);
+  expect(screen.getByRole('banner')).toHaveTextContent('GMAF MMIR System');
+  expect(screen.getByRole('heading', { level: 1, name: 'GMAF MMIR System' })).toBeInTheDocument();
+});
+
 test('opens the query view with the default browse presentation', () => {
   render(<App />);
   expect(screen.getByRole('heading', { name: 'Query: Browse View' })).toBeInTheDocument();

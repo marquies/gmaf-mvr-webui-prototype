@@ -73,7 +73,7 @@ function QueryView(props) {
     }, [cmmcoQuery]);
 
     return (
-        <div className='d-flex flex-wrap query-view gap-3' style={{ minHeight: '100vh' }}>
+        <div className='d-flex flex-wrap query-view gap-3' style={{ minHeight: 'var(--content-height)' }}>
             <Query
               similarity={similarity}
               setCmmcoQuery={setCmmcoQuery}
@@ -89,7 +89,7 @@ function QueryView(props) {
               onSelectItem={handleSelectItem}
               onAddQueryExample={handleAddQueryExample}
             />:<h2 className='ms-5'>No matching results found</h2>}
-            <div className="details-column" style={{ height: '100vh' }}>
+            <div className="details-column" style={{ height: 'var(--content-height)' }}>
               <DetailsSelector mmfgid={selectedItem}/>
             </div>
         </div>
