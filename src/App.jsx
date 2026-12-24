@@ -22,7 +22,7 @@ function App() {
       <div className="container-fluid">
         <h1 className="navbar-brand d-flex align-items-center gap-2 mb-0 fs-5">
           <img src="/favicon.svg" alt="" width="28" height="28" />
-          GMAF-MVR Search
+          GMAF MMIR System
         </h1>
       </div>
     </header>
