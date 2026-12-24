@@ -5,8 +5,8 @@ import MmcoPanel from './MmcoPanel';
 import PdPanel from './PdPanel';
 import SrdPanel from './SrdPanel';
 import NodeTable from '../nodetable';
-import { Playback, usePlayback } from './PlaybackContext';
-import { formatClockTime, getBeginEnd } from '../../../../../../../js/time';
+import { usePlayback, useMediaSeek } from './PlaybackContext';
+import { formatTimeRange } from '../../../../../../../js/time';
 
 /**
  * Global playback controls component
@@ -120,8 +120,8 @@ function GlobalPlaybackControls() {
 /**
  * Component for CMMCO (Complex Multimedia Content Object) playback
  */
-function CmmcoPlaybackContent({ data, mmfgid, playerRef, handleSeek }) {
-  const { seek } = usePlayback();
+function CmmcoPlayback({ data, mmfgid, playerRef, handleSeek }) {
+  const seekToMedia = useMediaSeek(mmfgid);
   const [showMetadata, setShowMetadata] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -135,8 +135,7 @@ function CmmcoPlaybackContent({ data, mmfgid, playerRef, handleSeek }) {
   
   function getTimeRange() {
     if (!data || !data.nodes || data.nodes.length === 0) return "Unknown";
-    const [begin, end] = getBeginEnd(data);
-    return `${formatClockTime(begin)} - ${formatClockTime(end)}`;
+    return formatTimeRange(data);
   }
 
   // Download the CMMCO ZIP and read its manifest and files
@@ -290,7 +289,7 @@ function CmmcoPlaybackContent({ data, mmfgid, playerRef, handleSeek }) {
                 <h6 className="mb-0">Node Structure</h6>
               </div>
               <div className="card-body" style={{ maxHeight: '600px', overflowY: 'auto' }}>
-                <NodeTable data={data} seekTo={seek} />
+                <NodeTable data={data} seekTo={seekToMedia} />
               </div>
             </div>
           </div>
@@ -348,12 +347,6 @@ function CmmcoPlaybackContent({ data, mmfgid, playerRef, handleSeek }) {
   );
 }
 
-function CmmcoPlayback(props) {
-  return (
-    <Playback>
-      <CmmcoPlaybackContent {...props} />
-    </Playback>
-  );
-}
-
+// uses the clock of the surrounding Playback (PlaybackSelector), which a seek
+// from the details view's node table also reaches
 export default CmmcoPlayback;

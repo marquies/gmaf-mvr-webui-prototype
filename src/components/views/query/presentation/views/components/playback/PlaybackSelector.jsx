@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import VideoPlayback from './VideoPlayback';
 import AudioPlayback from './AudioPlayback';
 import ImagePlayback from './ImagePlayback';
 import CmmcoPlayback from './CmmcoPlayback';
-import { Playback } from './PlaybackContext';
+import { Playback, useMediaSeek } from './PlaybackContext';
 
 /**
  * Component that selects the appropriate playback component based on file type
@@ -78,9 +78,22 @@ function PlaybackSelectorContent({ data, mmfgid, playerRef, handleSeek }) {
   }
 }
 
-function PlaybackSelector(props) {
+/**
+ * Seeks to offsetMs from the start of the medium as soon as the medium has
+ * registered its time range, then reports it done.
+ */
+function PendingSeek({ mmfgid, offsetMs, onApplied }) {
+  const seekToMedia = useMediaSeek(mmfgid);
+  useEffect(() => {
+    if (offsetMs !== null && offsetMs !== undefined && seekToMedia(offsetMs) && onApplied) onApplied();
+  }, [offsetMs, seekToMedia, onApplied]);
+  return null;
+}
+
+function PlaybackSelector({ pendingSeekMs, onSeekApplied, ...props }) {
   return (
     <Playback>
+      <PendingSeek mmfgid={props.mmfgid} offsetMs={pendingSeekMs} onApplied={onSeekApplied} />
       <PlaybackSelectorContent {...props} />
     </Playback>
   );

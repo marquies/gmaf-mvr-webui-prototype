@@ -1,16 +1,19 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import config from "../../../../../config/config";
 
 import NodeTable from "./components/nodetable";
 import PlaybackSelector from "./components/playback/PlaybackSelector";
-import { Playback } from "./components/playback/PlaybackContext";
 
 function AlternativeDetails({ mmfgid }) {
   const [data, setData] = useState(null);
   const [activeTab, setActiveTab] = useState("player");
+  // a node table seek waits here until the player tab has mounted the medium
+  const [pendingSeekMs, setPendingSeekMs] = useState(null);
   const playerRef = useRef(null);
+  const clearPendingSeek = useCallback(() => setPendingSeekMs(null), []);
 
   useEffect(() => {
+    setPendingSeekMs(null);
     if (!mmfgid) {
       setData(null);
       return;
@@ -34,6 +37,11 @@ function AlternativeDetails({ mmfgid }) {
     if (playerRef.current) {
       playerRef.current.seekTo(second, "seconds");
     }
+  };
+
+  const seekFromNodeTable = (offsetMs) => {
+    setPendingSeekMs(offsetMs);
+    setActiveTab("player");
   };
 
   return (
@@ -97,27 +105,27 @@ function AlternativeDetails({ mmfgid }) {
                         data={data} 
                         mmfgid={mmfgid} 
                         playerRef={playerRef} 
-                        handleSeek={handleSeek} 
+                        handleSeek={handleSeek}
+                        pendingSeekMs={pendingSeekMs}
+                        onSeekApplied={clearPendingSeek}
                       />
                     </div>
                   )}
                   
                   {activeTab === "nodes" && (
                     <div className="tab-pane fade show active">
-                      <Playback>
                         <div className="card">
                           <div className="card-header bg-light">
                             <h6 className="mb-0">Node Structure</h6>
                           </div>
                           <div className="card-body">
                             {data.nodes && data.nodes.length > 0 ? (
-                              <NodeTable data={data} seekTo={handleSeek} />
+                              <NodeTable data={data} seekTo={seekFromNodeTable} />
                             ) : (
                               <p className="text-muted mb-0">No node structure available for this asset.</p>
                             )}
                           </div>
                         </div>
-                      </Playback>
                     </div>
                   )}
                   

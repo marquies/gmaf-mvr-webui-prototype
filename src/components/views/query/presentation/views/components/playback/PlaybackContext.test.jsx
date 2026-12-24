@@ -1,6 +1,6 @@
 import React from 'react';
 import { act, renderHook } from '@testing-library/react';
-import { Playback, usePlayback } from './PlaybackContext';
+import { Playback, usePlayback, useMediaSeek } from './PlaybackContext';
 
 const wrapper = ({ children }) => <Playback>{children}</Playback>;
 beforeEach(() => {
@@ -61,4 +61,34 @@ test('keeps playing when seeking while playing', () => {
   expect(result.current.isPlaying).toBe(true);
   act(() => jest.advanceTimersByTime(500));
   expect(result.current.currentTime).toBeGreaterThanOrEqual(3400);
+});
+
+const hms = (h, m, s) => ((h * 3600) + (m * 60) + s) * 1000;
+
+test('keeps seeks on the timeline', () => {
+  const { result } = renderHook(usePlayback, { wrapper });
+  act(() => result.current.registerComponent('video', 1000, 5000));
+  act(() => result.current.seek(-69321500));
+  expect(result.current.currentTime).toBe(0);
+  act(() => result.current.seek(99999));
+  expect(result.current.currentTime).toBe(4000);
+});
+
+test('seeks to an offset in the medium, which starts after the timeline (CMMCO)', () => {
+  const { result } = renderHook(() => ({ playback: usePlayback(), seekToMedia: useMediaSeek('m1') }), { wrapper });
+  // the log starts at 20:15:31, the video (the medium) at 20:15:38
+  act(() => {
+    result.current.playback.registerComponent('srd-log', hms(20, 15, 31), hms(20, 15, 52));
+    result.current.playback.registerComponent('video-m1', hms(20, 15, 38), hms(20, 15, 52));
+  });
+  act(() => { expect(result.current.seekToMedia(4000)).toBe(true); });
+  expect(result.current.playback.currentTime).toBe(11000);
+  expect(result.current.playback.getAbsoluteTime()).toBe(hms(20, 15, 42));
+});
+
+test('waits for the medium to register before seeking', () => {
+  const { result } = renderHook(() => ({ playback: usePlayback(), seekToMedia: useMediaSeek('m1') }), { wrapper });
+  act(() => result.current.playback.registerComponent('srd-log', 0, 10000));
+  act(() => { expect(result.current.seekToMedia(4000)).toBe(false); });
+  expect(result.current.playback.currentTime).toBe(0);
 });

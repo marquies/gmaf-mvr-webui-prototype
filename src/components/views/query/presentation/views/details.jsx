@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import ReactPlayer from "react-player";
 import config from "../../../../../config/config";
-import { formatClockTime, getBeginEnd } from "../../../../../js/time";
+import { formatTimeRange } from "../../../../../js/time";
 
 import NodeTable from "./components/nodetable";
 import PdPlayerDummy from "./components/pdplayerdummy";
@@ -31,23 +31,17 @@ function Details2({ mmfgid }) {
   }, [mmfgid]);
 
   function showTimeRange(data) {
-    const [begin, end] = getBeginEnd(data);
-    return `${formatClockTime(begin)} - ${formatClockTime(end)}`;
+    return formatTimeRange(data);
   }
 
-  const handleSeek = (second) => {
+  // offsetMs: milliseconds from the start of the medium
+  const handleSeek = (offsetMs) => {
     if (playerRef.current) {
-      playerRef.current.seekTo(second, "seconds");
+      playerRef.current.seekTo(offsetMs / 1000, "seconds");
     }
   };
 
-  const handleSeekToStart = () => {
-    if (!data || !data.nodes || data.nodes.length === 0) return;
-
-    const [begin] = getBeginEnd(data);
-    const date = new Date(begin);
-    handleSeek(date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds());
-  };
+  const handleSeekToStart = () => handleSeek(0);
 
   return (
     <div className="card border-primary shadow" style={{ height: "100%" }}>

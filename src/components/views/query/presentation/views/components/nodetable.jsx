@@ -1,20 +1,31 @@
 import React, { useState } from 'react';
-import { usePlayback } from './playback/PlaybackContext';
-import { formatClockTime, timeOfDayMs } from '../../../../../../js/time';
+import { formatTimerangeValue, mediaOffsetMs } from '../../../../../../js/time';
 
+/**
+ * Lists the MMFG's nodes and their child nodes with their time ranges.
+ * "Seek to start" calls seekTo with the node's begin in milliseconds from the
+ * start of the medium; the caller maps that onto its player or clock.
+ */
 function NodeTable({ data, seekTo }) {
     const [filter, setFilter] = useState("");
-    const { globalStartTime } = usePlayback();
-
-    // Offset of the timestamp from the global playback start, comparing time-of-day only
-    function getRelativeOffsetMs(timestamp) {
-      const globalStartTimeOfDay = timeOfDayMs(new Date(globalStartTime || 0)) - (60 * 60 * 1000);
-      return timeOfDayMs(new Date(timestamp)) - globalStartTimeOfDay;
-    }
 
     function filterset(value) {
       setFilter(value.target.value.toLowerCase());
     }
+
+    const timeCells = (node) => node.timerange == null ? (
+      <>
+        <td></td>
+        <td></td>
+        <td></td>
+      </>
+    ) : (
+      <>
+        <td>{formatTimerangeValue(node.timerange, node.timerange.begin)}</td>
+        <td>{formatTimerangeValue(node.timerange, node.timerange.end)}</td>
+        <td><button onClick={() => seekTo(mediaOffsetMs(data, node.timerange.begin))}>Seek to start</button></td>
+      </>
+    );
 
     return (
       <>
@@ -33,36 +44,14 @@ function NodeTable({ data, seekTo }) {
             <React.Fragment key={i}>
               <tr>
                 <td>{node.name}</td>
-                {node.timerange == null ? (
-                  <>
-                    <td></td>
-                    <td></td>
-                  </>
-                ) : (
-                  <>
-                    <td>{formatClockTime(node.timerange.begin)}</td>
-                    <td>{formatClockTime(node.timerange.end)}</td>
-                    <td><button onClick={() => seekTo(getRelativeOffsetMs(node.timerange.begin))}>Seek to start</button></td>
-                  </>
-                )}
+                {timeCells(node)}
               </tr>
               {node.childNodes
                 .filter(subnode => filter === "" || subnode.name.toLowerCase().includes(filter))
                 .map((subnode, j) => (
                   <tr key={j}>
                     <td>-{subnode.name}</td>
-                    {subnode.timerange == null ? (
-                      <>
-                        <td></td>
-                        <td></td>
-                      </>
-                    ) : (
-                      <>
-                        <td>{formatClockTime(subnode.timerange.begin)}</td>
-                        <td>{formatClockTime(subnode.timerange.end)}</td>
-                      </>
-                    )}
-                    <td><button onClick={() => seekTo(getRelativeOffsetMs(subnode.timerange.begin))}>Seek to start</button></td>
+                    {timeCells(subnode)}
                   </tr>
                 ))}
             </React.Fragment>
