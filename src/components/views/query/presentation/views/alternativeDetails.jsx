@@ -54,7 +54,7 @@ function AlternativeDetails({ mmfgid }) {
               <h5 className="card-title mb-0">
                 {data.generalMetadata.fileName}
               </h5>
-              <span className="badge bg-light text-primary">Power View</span>
+              <span className="small text-white-50">Power View</span>
             </div>
             <p className="small text-white-50 mb-0">MMFGID: {mmfgid}</p>
           </div>
