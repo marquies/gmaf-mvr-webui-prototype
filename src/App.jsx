@@ -17,14 +17,24 @@ function App() {
   }
 
   return (
-    <div className='app-container m-2'>
+    <>
+    <header className="navbar navbar-dark bg-primary app-bar">
+      <div className="container-fluid">
+        <h1 className="navbar-brand d-flex align-items-center gap-2 mb-0 fs-5">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          GMAF-MVR Search
+        </h1>
+      </div>
+    </header>
+    <main className='app-container'>
       {status >= 0 && statuslength!==status ?
         <div className="progress">
         <div className="progress-bar" role="progressbar"   style={{ width: `${statuslength > 0 ? (status / statuslength) * 100 : 0}%` }} aria-valuenow={status} aria-valuemin="0" aria-valuemax={statuslength}></div>
       </div>:""
       }
       <QueryView updateStatus={updateStatus} presentationView="Browse View"/>
-    </div>
+    </main>
+    </>
   );
 }
 
