@@ -105,7 +105,7 @@ function GlobalPlaybackControls() {
                 onChange={handleSliderChange}
                 style={{
                   cursor: 'pointer',
-                  accentColor: '#0d6efd'
+                  accentColor: 'var(--bs-primary)'
                 }}
                 title={`Seek to ${formatTime(currentTime)}`}
               />
