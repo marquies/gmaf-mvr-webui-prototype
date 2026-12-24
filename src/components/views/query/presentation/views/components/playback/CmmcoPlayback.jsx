@@ -50,7 +50,7 @@ function GlobalPlaybackControls() {
   };
 
   return (
-    <div className="card mb-3 bg-primary text-white">
+    <div className="card mb-3 bg-primary text-white playback-timeline">
       <div className="card-body py-2">
         <div className="d-flex flex-column gap-2">
           <div className="d-flex justify-content-between align-items-center">

@@ -176,3 +176,13 @@
   width: 2rem !important;
   height: 2rem !important;
 }
+
+/* The CMMCO timeline stays visible while the panels below it scroll
+   (more specific than Bootstrap's .card, which sets position: relative) */
+.cmmco-playback > .playback-timeline {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  /* covers the scroll container's top padding, where content would show above it */
+  box-shadow: 0 -20px 0 0 #fff;
+}
