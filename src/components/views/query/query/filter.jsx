@@ -45,46 +45,39 @@ function Filter(props) {
 
     return (
     <div>
-        <div className="input-group mb-1">
-            <div className="input-group-prepend filter-prepend">
-                <span className="input-group-text">Filename</span>
-            </div>
-            <input 
-                type="text" 
-                className="form-control filter-input" 
+        <div className="mb-2">
+            <label className='form-label small mb-1' htmlFor='filter-filename'>Filter by filename</label>
+            <input
+                id='filter-filename'
+                type="text"
+                className="form-control filter-input"
                 onChange={handleNameChange}
-                value={name}
-                aria-label="">
+                value={name}>
             </input>
         </div>
-        <div className='d-flex'>
-          <div className='w-25 me-1'>
-            <div className="input-group">
-                <div className="input-group-prepend w-100">
-                    <span className="input-group-text w-100">Creation Date From</span>
-                </div>
-                <DatePicker 
-                    className="form-control datepicker filter-input" 
-                    selected={fromDate} 
+        <div className='d-flex flex-wrap align-items-end gap-2'>
+            <div className='filter-date'>
+                <label className='form-label small mb-1' htmlFor='filter-from-date'>Creation Date From</label>
+                <DatePicker
+                    id='filter-from-date'
+                    className="form-control filter-input"
+                    selected={fromDate}
                     onChange={(date) => handleDateChange('from', date)}
                     maxDate={toDate} />
             </div>
+            <div className='filter-date'>
+                <label className='form-label small mb-1' htmlFor='filter-to-date'>Creation Date To</label>
+                <DatePicker
+                    id='filter-to-date'
+                    className="form-control filter-input"
+                    selected={toDate}
+                    onChange={(date) => handleDateChange('to', date)}
+                    minDate={fromDate} />
             </div>
-            <div className='w-25'>
-                <div className="input-group">
-                    <div className="input-group-prepend w-100">
-                        <span className="input-group-text w-100">Creation Date To</span>
-                    </div>
-                    <DatePicker  
-                        className="form-control datepicker filter-input" 
-                        selected={toDate} 
-                        onChange={(date) => handleDateChange('to', date)}
-                        minDate={fromDate} />
-                </div>
-            </div>
-        <div className='query-menu ms-2'>
+        <div>
+            <div className='form-label small mb-1' id='filter-type-label'>Filter by type</div>
             <div className="dropdown">
-                <button id="filter-button" className="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <button id="filter-button" className="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-labelledby="filter-type-label filter-button">
                     {type==="" ? "No type filter" : type}
                 </button>
                 <ul className="dropdown-menu">

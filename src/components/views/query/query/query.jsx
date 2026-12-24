@@ -186,7 +186,7 @@ function Query(props) {
               </div>
             )}
             
-            <div className="d-flex align-items-center gap-3 mb-3">
+            <div className="d-flex flex-wrap align-items-end gap-3 mb-3">
               <div>
                 <h6 className="mb-2">Upload</h6>
                 <div
@@ -228,7 +228,7 @@ function Query(props) {
                   accept=".mp3,.wav"
                 ></input>
               </div>
-              <div className="ms-3">
+              <div>
                 <h6 className="mb-2">Actions</h6>
                 <div className="dropdown">
                   <button
@@ -281,10 +281,10 @@ function Query(props) {
                   ></i>
                 )}
               </div>
-              <div>
+              <div className="p-2">
                 <audio
                   id="audio-playback"
-                  className="m-2"
+                  className="w-100"
                   controls
                   src={audiourl}
                 ></audio>
@@ -319,7 +319,7 @@ function Query(props) {
           )}
 
           <button
-            className="w-25 btn btn-primary mt-2 float-end"
+            className="w-100 btn btn-primary mt-2"
             onClick={handleQueryClicked}
           >
             Query

@@ -8,7 +8,7 @@ function Presentation(props) {
         : <BrowseView cmmcos={props.cmmcos} numOfAllResults={props.numOfAllResults} onSelectItem={props.onSelectItem} onAddQueryExample={props.onAddQueryExample} />;
 
     return (
-        <div className='presentation-container d-flex flex-column' style={{ height: '100vh', maxWidth: '800px' }}>
+        <div className='presentation-container results-column d-flex flex-column' style={{ height: '100vh' }}>
             <div className="flex-grow-1 overflow-auto">
                 {view}
             </div>

@@ -19,8 +19,7 @@ afterEach(() => { jest.clearAllTimers(); jest.useRealTimers(); });
 test('filters filenames case-insensitively, clears the filter, and selects an asset', () => {
   const onSelectItem = jest.fn();
   render(<BrowseView cmmcos={assets} numOfAllResults={2} onSelectItem={onSelectItem} />);
-  // Filename currently has no accessible label; the other textboxes are date pickers.
-  const input = screen.getAllByRole('textbox')[0];
+  const input = screen.getByLabelText('Filter by filename');
   userEvent.type(input, 'SEA');
   expect(screen.getByText('Sea.PNG')).toBeInTheDocument();
   expect(screen.queryByText('Mountain.mp4')).not.toBeInTheDocument();
