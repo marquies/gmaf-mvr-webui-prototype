@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ReactPlayer from 'react-player';
 import config from '../../../../../../../config/config';
 import { usePlayback, needsSeek } from './PlaybackContext';
@@ -12,6 +12,8 @@ function VideoPlayback({ data, mmfgid, playerRef, handleSeek }) {
   const componentId = useRef(`video-${mmfgid}`);
   const internalPlayerRef = useRef(null);
   const isSeeking = useRef(false);
+  // a seek made before the player was ready is dropped by ReactPlayer, so sync again once it is
+  const [ready, setReady] = useState(false);
 
   // Use provided playerRef or internal ref
   const activePlayerRef = playerRef || internalPlayerRef;
@@ -30,7 +32,7 @@ function VideoPlayback({ data, mmfgid, playerRef, handleSeek }) {
 
   // Sync player with global playback time
   useEffect(() => {
-    if (activePlayerRef.current && globalStartTime !== null && !isSeeking.current) {
+    if (ready && activePlayerRef.current && globalStartTime !== null && !isSeeking.current) {
       const playerTime = currentTime / 1000; // Convert to seconds
       // a seek is already under way (e.g. the user dragged the progress bar): let it finish
       if (activePlayerRef.current.getInternalPlayer?.()?.seeking) return;
@@ -41,7 +43,7 @@ function VideoPlayback({ data, mmfgid, playerRef, handleSeek }) {
         isSeeking.current = false;
       }, 100);
     }
-  }, [currentTime, globalStartTime, activePlayerRef]);
+  }, [currentTime, globalStartTime, activePlayerRef, ready]);
 
   // The user moved the player's own progress bar: move the shared clock with it,
   // otherwise the sync effect above would seek the player straight back.
@@ -57,6 +59,7 @@ function VideoPlayback({ data, mmfgid, playerRef, handleSeek }) {
         onPlay={play}
         onPause={pause}
         onSeek={handlePlayerSeek}
+        onReady={() => setReady(true)}
         controls
         url={`${config.baseUrl}/gmaf/preview/token1/${mmfgid}`}
         width="100%"

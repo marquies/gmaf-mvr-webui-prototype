@@ -21,12 +21,30 @@ export const usePlayback = () => {
   return context;
 };
 
+/**
+ * Returns seekToMedia(offsetMs): moves the clock to offsetMs after the start of
+ * the medium of mmfgid, i.e. its registered video or audio range (for a CMMCO
+ * the video's time of day, for a plain video 0). Returns false while that
+ * medium has not registered yet.
+ */
+export const useMediaSeek = (mmfgid) => {
+  const { seek, globalStartTime, componentRanges } = usePlayback();
+  return useCallback((offsetMs) => {
+    const media = componentRanges[`video-${mmfgid}`] || componentRanges[`audio-${mmfgid}`];
+    if (!media || globalStartTime === null) return false;
+    seek(media.startTimeMs + offsetMs - globalStartTime);
+    return true;
+  }, [mmfgid, seek, globalStartTime, componentRanges]);
+};
+
 export const Playback = ({ children }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [globalStartTime, setGlobalStartTime] = useState(null);
   const [globalEndTime, setGlobalEndTime] = useState(null);
   const componentRangesRef = useRef({});
+  // mirrors componentRangesRef, so components can wait for a range to appear
+  const [componentRanges, setComponentRanges] = useState({});
   const playbackStartTimeRef = useRef(null);
   const animationFrameRef = useRef(null);
 
@@ -63,6 +81,7 @@ export const Playback = ({ children }) => {
 
   const registerComponent = useCallback((componentId, startTimeMs, endTimeMs) => {
     componentRangesRef.current[componentId] = { startTimeMs, endTimeMs };
+    setComponentRanges({ ...componentRangesRef.current });
     
     // Recalculate global start and end times
     const ranges = Object.values(componentRangesRef.current);
@@ -76,6 +95,7 @@ export const Playback = ({ children }) => {
 
   const unregisterComponent = useCallback((componentId) => {
     delete componentRangesRef.current[componentId];
+    setComponentRanges({ ...componentRangesRef.current });
     
     // Recalculate global start and end times
     const ranges = Object.values(componentRangesRef.current);
@@ -95,7 +115,10 @@ export const Playback = ({ children }) => {
     return globalStartTime + currentTime;
   }, [globalStartTime, currentTime]);
 
-  const seek = useCallback((time) => {
+  const seek = useCallback((requested) => {
+    // stay on the timeline: a time outside it showed as e.g. "-16:-25"
+    const duration = globalStartTime !== null && globalEndTime !== null ? globalEndTime - globalStartTime : null;
+    const time = Math.max(0, duration === null ? requested : Math.min(requested, duration));
     const wasPlaying = isPlaying;
     // stop only the clock's timer: pause() would also set isPlaying to false,
     // and nothing set it back, so every seek while playing paused the media
@@ -115,7 +138,7 @@ export const Playback = ({ children }) => {
       };
       animationFrameRef.current = requestAnimationFrame(updateTime);
     }
-  }, [isPlaying]);
+  }, [isPlaying, globalStartTime, globalEndTime]);
 
   // Auto-stop when reaching the end
   useEffect(() => {
@@ -138,6 +161,7 @@ export const Playback = ({ children }) => {
     seek,
     registerComponent,
     unregisterComponent,
+    componentRanges,
     getAbsoluteTime
   };
 
